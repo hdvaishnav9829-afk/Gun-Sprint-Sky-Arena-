@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gun Sprint: Sky Arena - GV Studios Ultimate</title>
+    <style>
+        body { margin: 0; padding: 0; overflow: hidden; background-color: #f0f5ff; font-family: 'Segoe UI', sans-serif; user-select: none; color: black; }
+        
+        /* ROCKSTAR STYLE BRAND ENTRY SPLASH SCREEN */
+        #splash-screen { position: absolute; top:0; left:0; width:100%; height:100%; background: #000000; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 100; transition: opacity 0.8s ease-out; }
+        .brand-emblem { width: 100px; height: 100px; background: #ffcc00; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 45px; font-weight: 950; color: #000000; font-family: 'Impact', sans-serif; box-shadow: 0 0 40px rgba(255,204,0,0.7); margin-bottom: 20px; border: 4px solid #ffffff; animation: logoPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); letter-spacing: -2px; }
+        .brand-title { font-size: 32px; font-weight: 900; color: #ffffff; letter-spacing: 8px; text-transform: uppercase; margin-bottom: 6px; }
+        .brand-subtitle { font-size: 11px; color: #ffcc00; letter-spacing: 5px; font-weight: bold; text-transform: uppercase; }
+
+        @keyframes logoPop {
+            0% { transform: scale(0); rotate: -20deg; }
+            100% { transform: scale(1); rotate: 0deg; }
+        }
+
+        /* PLAYER NAME PROMPT OVERLAY */
+        #name-popup { position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; }
+        .name-box { background: white; padding: 30px; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); width: 85%; max-width: 400px; }
+        .name-box h3 { margin-top: 0; color: #cc0066; font-size: 24px; }
+        .name-input { width: 80%; padding: 12px 20px; font-size: 16px; border: 2px solid #ccc; border-radius: 25px; outline: none; margin-bottom: 20px; text-align: center; font-weight: bold; }
+        .name-submit { background: #00a366; color: white; border: none; padding: 12px 35px; font-size: 16px; font-weight: bold; border-radius: 25px; cursor: pointer; transition: 0.2s; }
+        .name-submit:hover { transform: scale(1.05); background: #00ff88; }
+
+        #ui-container { position: absolute; top: 20px; width: 100%; display: flex; justify-content: space-between; padding: 0 40px; box-sizing: border-box; pointer-events: none; z-index: 5; }
+        .ui-box { background: rgba(255, 255, 255, 0.95); padding: 12px 25px; border-radius: 20px; color: black; font-size: 18px; font-weight: bold; border: 2px solid #00a366; box-shadow: 0 0 20px rgba(0, 163, 102, 0.3); }
+        
+        #menu-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(242,242,245,0.99) 100%); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; overflow-y: auto; padding: 35px 0; box-sizing: border-box; z-index: 10; display: none; }
+        .title { font-size: 46px; color: #cc0066; text-shadow: 0 0 25px rgba(204, 0, 102, 0.4); font-weight: 900; letter-spacing: 3px; margin-bottom: 2px; text-align: center; }
+        .player-welcome { font-size: 18px; color: #333; font-weight: bold; margin-bottom: 10px; background: #eee; padding: 6px 15px; border-radius: 15px; }
+        .wallet { font-size: 22px; color: #b39530; margin-bottom: 15px; font-weight: bold; }
+        
+        .mode-container { display: flex; gap: 12px; margin-bottom: 20px; width: 90%; max-width: 600px; justify-content: center; }
+        .btn { color: white; border: none; padding: 14px 22px; font-size: 15px; font-weight: bold; border-radius: 25px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: 0.2s; text-align: center; flex: 1; }
+        .btn-limit { background: linear-gradient(90deg, #cc0066, #ff8000); }
+        .btn-unlimit { background: linear-gradient(90deg, #6600cc, #00bfff); }
+        .btn-challenge { background: linear-gradient(90deg, #b39530, #cc3300); }
+        
+        .tap-start-container { width: 85%; max-width: 500px; margin-bottom: 20px; text-align: center; }
+        .tap-action-btn { background: linear-gradient(90deg, #00a366, #00ff88); color: white; font-weight: 900; font-size: 20px; border: none; padding: 16px 40px; border-radius: 35px; cursor: pointer; width: 100%; box-shadow: 0 6px 20px rgba(0,163,102,0.4); animation: pulseBtn 1.4s infinite alternate; text-transform: uppercase; letter-spacing: 1px; }
+
+        @keyframes pulseBtn {
+            0% { transform: scale(0.97); }
+            100% { transform: scale(1.03); }
+        }
+
+        /* HARDCORE SHOP WITH WEAPON SKINS */
+        .shop-container { background: rgba(255, 255, 255, 0.95); border: 2px solid #6600cc; padding: 15px 20px; border-radius: 20px; width: 85%; max-width: 520px; box-shadow: 0 0 25px rgba(102, 0, 204, 0.12); margin-bottom: 25px; }
+        .shop-title { text-align: center; font-size: 20px; color: #00a366; font-weight: bold; margin-bottom: 12px; }
+        .shop-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .shop-btn { background: #00a366; color: white; border: none; padding: 8px 16px; font-size: 14px; font-weight: bold; border-radius: 12px; cursor: pointer; }
+        .shop-btn.equipped { background: #6600cc; }
+        
+        .credits { font-size: 18px; font-weight: bold; color: #cc0066; margin-top: 5px; }
+        #headshot-popup { position: absolute; top: 35%; width: 100%; text-align: center; font-size: 55px; font-weight: 900; color: #ffcc00; text-shadow: 0 0 25px #ff8000; pointer-events: none; opacity: 0; transform: scale(0.5); transition: all 0.12s ease-out; z-index: 4; font-family: 'Impact', sans-serif; }
+
+        /* ADVANCED GAME OVER POPUP STYLE */
+        #gameover-overlay { position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 60; display: none; }
+        .go-box { background: linear-gradient(135deg, #111, #222); padding: 40px; border-radius: 25px; border: 3px solid #cc0066; text-align: center; box-shadow: 0 0 30px rgba(204,0,102,0.6); width: 85%; max-width: 420px; color: white; }
+        .go-box h2 { font-size: 38px; color: #ff3333; font-family: 'Impact', sans-serif; margin-top: 0; letter-spacing: 2px; }
+        .go-msg { font-size: 16px; color: #ddd; margin-bottom: 20px; font-weight: bold; }
+        .go-score { font-size: 24px; color: #ffcc00; font-weight: 900; margin-bottom: 25px; }
+        .go-btn { background: linear-gradient(90deg, #cc0066, #ff0055); color: white; border: none; padding: 12px 40px; font-size: 18px; font-weight: 900; border-radius: 25px; cursor: pointer; box-shadow: 0 4px 15px rgba(204,0,102,0.4); text-transform: uppercase; }
+        .go-btn:hover { transform: scale(1.05); }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div class="brand-emblem">GV</div>
+        <div class="brand-title">GV STUDIOS</div>
+        <div class="brand-subtitle">AN INDIE GAME PRODUCTION</div>
+    </div>
+
+    <div id="name-popup" style="display: none;">
+        <div class="name-box">
+            <h3>ENTER YOUR AGENT NAME</h3>
+            <input type="text" id="username-input" class="name-input" placeholder="Player Name..." maxlength="12">
+            <br>
+            <button class="name-submit" onclick="savePlayerName()">CONFIRM & ENTER</button>
+        </div>
+    </div>
+
+    <div id="menu-overlay">
+        <div class="title">GUN SPRINT: SKY ARENA</div>
+        <div class="player-welcome">Welcome, <span id="display-player-name">Agent</span>! 👤</div>
+        <div class="wallet" style="margin-bottom: 5px;">Coins Balance: <span id="menu-total-coins">0</span> 🪙</div>
+        <div id="level-display-menu" style="font-weight: bold; color: #6600cc; font-size: 18px; margin-bottom: 15px;">Game Level: 1 🚀</div>
+        
+        <h4 style="margin:5px 0;">SELECT GAME MODE</h4>
+        <div class="mode-container">
+            <button class="btn btn-limit" id="m-btn-limited" onclick="selectMode('limited')" style="border: 3px solid #cc0066;">LIMITED AMMO</button>
+            <button class="btn btn-unlimit" id="m-btn-unlimited" onclick="selectMode('unlimited')">UNLIMITED NEON</button>
+            <button class="btn btn-challenge" id="m-btn-challenge" onclick="selectMode('challenge')">CHALLENGE</button>
+        </div>
+
+        <div class="tap-start-container">
+            <button class="tap-action-btn" onclick="triggerActualGameStart()">👉 TAP TO SHOOT & START</button>
+        </div>
+
+        <div class="shop-container">
+            <div class="shop-title">🛒 GV ARMORY & SKINS SHOP</div>
+            <div class="shop-item">
+                <div class="shop-info"><b>Neon Blaster (Cyan)</b><br><span style="font-size:12px;color:#666;">Default Starting Weapon</span></div>
+                <button class="shop-btn equipped" id="skin-btn-default" onclick="equipSkin('default')">EQUIPPED</button>
+            </div>
+            <div class="shop-item">
+                <div class="shop-info"><b>Gold Premium Gun</b><br><span style="font-size:12px;color:#cc9900;">+25% Extra Bullet Range</span></div>
+                <button class="shop-btn" id="skin-btn-gold" onclick="equipSkin('gold')">Buy: 30 🪙</button>
+            </div>
+            <div class="shop-item">
+                <div class="shop-info"><b>Ruby Crimson Laser</b><br><span style="font-size:12px;color:#cc0000;">+30% Faster Hit Velocity</span></div>
+                <button class="shop-btn" id="skin-btn-ruby" onclick="equipSkin('ruby')">Buy: 50 🪙</button>
+            </div>
+        </div>
+
+        <div class="credits">🚀 Production of GV Studios</div>
+    </div>
+
+    <div id="gameover-overlay">
+        <div class="go-box">
+            <h2>GAME OVER</h2>
+            <div id="go-reason-text" class="go-msg">CRASHED INTO AN OBSTACLE!</div>
+            <div class="go-score">Run Reward: +<span id="go-coins-earned">0</span> 🪙</div>
+            <button class="go-btn" onclick="closeGameOverMenu()">CONTINUE</button>
+        </div>
+    </div>
+
+    <div id="ui-container" style="display: none;">
+        <div class="ui-box">Coins: <span id="game-coins" style="color:#b39530;">0</span></div>
+        <div class="ui-box" id="level-ui-display" style="color:#6600cc;">LVL 1</div>
+        <div class="ui-box" id="mode-display" style="color:#00a366;">MODE</div>
+        <div class="ui-box">Ammo: <span id="bullets">0</span></div>
+    </div>
+    
+    <div id="headshot-popup">🎯 CRITICAL HEADSHOT!</div>
+
+<script>
+// --- SPLASH & NAME LOGIC ---
+window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+        const splash = document.getElementById("splash-screen");
+        splash.style.opacity = "0";
+        setTimeout(() => { 
+            splash.style.display = "none"; 
+            let savedName = localStorage.getItem("gso_player_name");
+            if(!savedName) {
+                document.getElementById("name-popup").style.display = "flex";
+            } else {
+                showMainMenu();
+            }
+        }, 800);
+    }, 2500);
+});
+
+function savePlayerName() {
+    let inputName = document.getElementById("username-input").value.trim();
+    if(inputName === "") inputName = "Agent_GV";
+    localStorage.setItem("gso_player_name", inputName);
+    document.getElementById("name-popup").style.display = "none";
+    showMainMenu();
+}
+
+function showMainMenu() {
+    document.getElementById("menu-overlay").style.display = "flex";
+    updateMenuUI();
+}
+
+// --- PROCEDURAL AUDIO & MUSIC ENGINE ---
+let audioCtx = null;
+let bgMusicNode = null;
+
+function initAudio() { 
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)(); 
+        startBackgroundMusic(); 
+    } 
+}
+
+function startBackgroundMusic() {
+    if(!audioCtx) return;
+    
+    let tempo = 130; 
+    let quarterNote = 60 / tempo;
+    let sequence = [110, 130, 146, 130, 165, 146, 196, 165]; 
+    let step = 0;
+
+    setInterval(() => {
+        if(!isPlaying) return; 
+        let osc = audioCtx.createOscillator();
+        let gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        
+        osc.type = 'triangle'; 
+        osc.frequency.setValueAtTime(sequence[step % sequence.length], audioCtx.currentTime);
+        
+        gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + quarterNote - 0.05);
+        
+        osc.start();
+        osc.stop(audioCtx.currentTime + quarterNote);
+        step++;
+    }, quarterNote * 1000);
+}
+
+function playShotSound() {
+    if (!audioCtx) return;
+    let osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.type = 'sawtooth'; osc.frequency.setValueAtTime(350, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.25, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+}
+
+function playExplodeSound() {
+    if (!audioCtx) return;
+    let osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.type = 'triangle'; osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(20, audioCtx.currentTime + 0.2);
+    gain.gain.setValueAtTime(0.35, audioCtx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+}
+
+// --- DATA ENGINE & LEVEL SYSTEM ---
+let totalCoins = parseInt(localStorage.getItem("gso_coins")) || 0;
+let currentGameLevel = Math.floor(totalCoins / 500) + 1; 
+let equippedSkin = localStorage.getItem("gso_equipped_skin") || "default";
+let unlockedSkins = JSON.parse(localStorage.getItem("gso_unlocked_skins")) || ["default"];
+
+function updateMenuUI() {
+    let pName = localStorage.getItem("gso_player_name") || "Agent";
+    document.getElementById("display-player-name").innerText = pName;
+    document.getElementById("menu-total-coins").innerText = totalCoins;
+    
+    currentGameLevel = Math.floor(totalCoins / 500) + 1;
+    document.getElementById("level-display-menu").innerText = "Game Level: " + currentGameLevel + " 🚀";
+    
+    unlockedSkins.forEach(skin => {
+        let btn = document.getElementById("skin-btn-" + skin);
+        if(btn) {
+            btn.innerText = (equippedSkin === skin) ? "EQUIPPED" : "EQUIP";
+            if(equippedSkin === skin) btn.classList.add("equipped");
+            else btn.classList.remove("equipped");
+        }
+    });
+}
+
+function selectMode(targetMode) {
+    gameMode = targetMode;
+    document.getElementById("m-btn-limited").style.border = "none";
+    document.getElementById("m-btn-unlimited").style.border = "none";
+    document.getElementById("m-btn-challenge").style.border = "none";
+    document.getElementById("m-btn-" + targetMode).style.border = "3px solid #cc0066";
+}
+
+function equipSkin(skin) {
+    if (unlockedSkins.includes(skin)) {
+        equippedSkin = skin;
+        localStorage.setItem("gso_equipped_skin", skin);
+    } else {
+        let price = (skin === 'gold') ? 30 : 50;
+        if (totalCoins >= price) {
+            totalCoins -= price;
+            unlockedSkins.push(skin);
+            equippedSkin = skin;
+            localStorage.setItem("gso_coins", totalCoins);
+            localStorage.setItem("gso_unlocked_skins", JSON.stringify(unlockedSkins));
+            localStorage.setItem("gso_equipped_skin", skin);
+        } else {
+            alert("Insufficient Coins to unlock this weapon!");
+            return;
+        }
+    }
+    updateWeaponVisualMaterial();
+    updateMenuUI();
+}
+
+let gameMode = "limited";
+let currentRunCoins = 0, bulletsLeft = 5, forwardSpeed = 0.5, baseBulletSpeed = 12, maxTargetDistance = 180, challengeTimer = 0;
+let targetGunX = 0; // Left-right dynamic target pointer
+
+// --- THREE.JS ADVANCED BRIGHT ENGINE ---
+const scene = new THREE.Scene();
+
+function updateEnvironmentTheme() {
+    if(currentGameLevel === 1) {
+        scene.background = new THREE.Color(0xf0f5ff); 
+    } else if(currentGameLevel === 2) {
+        scene.background = new THREE.Color(0xffe0b2); 
+    } else {
+        scene.background = new THREE.Color(0xb2dfdb); 
+    }
+    scene.fog = new THREE.FogExp2(scene.background, 0.002);
+}
+
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.95); scene.add(ambientLight);
+const dirLight = new THREE.DirectionalLight(0xffffff, 0.6); dirLight.position.set(20, 60, 20); scene.add(dirLight);
+
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const trackMat = new THREE.MeshBasicMaterial({ color: 0x00cc66 }); 
+const groundMat = new THREE.MeshBasicMaterial({ color: 0xdddddd }); 
+const pillarMat = new THREE.MeshBasicMaterial({ color: 0xff9900 }); 
+const bulletMat = new THREE.MeshBasicMaterial({ color: 0xffea00 }); 
+const flashMat = new THREE.MeshBasicMaterial({ color: 0xffffff }); // Glow flash sphere
+
+const gunDefaultMat = new THREE.MeshBasicMaterial({ color: 0x00d2ff }); 
+const gunGoldMat = new THREE.MeshBasicMaterial({ color: 0xffd700 }); 
+const gunRubyMat = new THREE.MeshBasicMaterial({ color: 0xff0055 }); 
+const handleMat = new THREE.MeshBasicMaterial({ color: 0x222222 }); 
+
+const enemyColorMats = [
+    new THREE.MeshBasicMaterial({ color: 0xffffff }), 
+    new THREE.MeshBasicMaterial({ color: 0x111111 }), 
+    new THREE.MeshBasicMaterial({ color: 0xff3333 }), 
+    new THREE.MeshBasicMaterial({ color: 0xffff00 })  
+];
+const skinMat = new THREE.MeshBasicMaterial({ color: 0xffcc99 }); 
+const pantsMat = new THREE.MeshBasicMaterial({ color: 0x3344ff }); 
+const playerShirtMat = new THREE.MeshBasicMaterial({ color: 0x0066ff }); 
+
+const groundPlane = new THREE.Mesh(new THREE.PlaneGeometry(8000, 40000), groundMat);
+groundPlane.rotation.x = -Math.PI / 2; groundPlane.position.set(0, -35, 15000);
+scene.add(groundPlane);
+
+const globalBulletGeo = new THREE.CylinderGeometry(0.25, 0.25, 2.2, 10); globalBulletGeo.rotateX(Math.PI/2);
+
+let trackGroup = new THREE.Group(); scene.add(trackGroup);
+let obstaclesGroup = new THREE.Group(); scene.add(obstaclesGroup);
+const trackWidth = 8; let obstacles = [];
+
+function buildTrack(gameMode) {
+    while(trackGroup.children.length > 0){ trackGroup.remove(trackGroup.children[trackGroup.children.length - 1]); }
+    while(obstaclesGroup.children.length > 0){ obstaclesGroup.remove(obstaclesGroup.children[obstaclesGroup.children.length - 1]); }
+    obstacles = []; let startZ = 0;
+    
+    for(let k=0; k<60; k++) {
+        let gapCondition = (k > 0 && k % 3 === 0 && gameMode !== "unlimited");
+        let sectionLength = gapCondition ? 45 : 140;
+        let groundChunk = new THREE.Mesh(new THREE.BoxGeometry(trackWidth, 1, sectionLength), trackMat);
+        groundChunk.position.set(0, -4, startZ + sectionLength/2); trackGroup.add(groundChunk);
+
+        if(k > 1 && Math.random() > 0.4) {
+            let pGeo = new THREE.CylinderGeometry(0.8, 0.8, 9, 12); let pillar = new THREE.Mesh(pGeo, pillarMat);
+            let pZ = startZ + (Math.random() * sectionLength); pillar.position.set((Math.random() - 0.5) * 5, 0.5, pZ);
+            obstaclesGroup.add(pillar);
+            obstacles.push({ mesh: pillar, baseX: pillar.position.x, speed: 0.03 + Math.random()*0.02, timeOffset: Math.random()*10 });
+        }
+        startZ += sectionLength; if(gapCondition) { startZ += 32; }
+    }
+}
+
+// --- GUN SKIN & MUZZLE FLASH SETUP ---
+const gunGroup = new THREE.Group();
+let barrelMesh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 1.2), gunDefaultMat); barrelMesh.position.set(0,0,0.6); gunGroup.add(barrelMesh);
+const handleMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.5, 0.25), handleMat); handleMesh.position.set(0,-0.3,0.1); gunGroup.add(handleMesh);
+
+// Muzzle Flash Mesh
+const flashMesh = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 8), flashMat);
+flashMesh.position.set(0, 0, 1.3); flashMesh.visible = false; gunGroup.add(flashMesh);
+
+const playerGroup = new THREE.Group(); playerGroup.position.set(0, -0.5, -0.35); 
+const torso = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.4), playerShirtMat); torso.position.y = 0.4; playerGroup.add(torso);
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 12), skinMat); head.position.y = 0.95; playerGroup.add(head);
+gunGroup.add(playerGroup); scene.add(gunGroup);
+
+function updateWeaponVisualMaterial() {
+    if(equippedSkin === "gold") barrelMesh.material = gunGoldMat;
+    else if(equippedSkin === "ruby") barrelMesh.material = gunRubyMat;
+    else barrelMesh.material = gunDefaultMat;
+}
+
+let gunVelocityY = 0, gunVelocityZ = 0, targetRotationX = 0, gravity = -0.035;
+let enemies = [], deadPieces = [], activeBullets = []; let isPlaying = false;
+
+function createColoredMovingEnemy(isBoss) {
+    const group = new THREE.Group(); const s = isBoss ? 4.5 : 2.5;
+    let selectedMeshMat = enemyColorMats[Math.floor(Math.random() * enemyColorMats.length)];
+
+    const torsoMesh = new THREE.Mesh(new THREE.BoxGeometry(0.7*s, 0.8*s, 0.4*s), selectedMeshMat); torsoMesh.position.y = (0.9*s); group.add(torsoMesh);
+    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.24*s, 12, 12), skinMat); headMesh.position.y = (1.5*s); group.add(headMesh);
+
+    return { group: group, height: 1.7*s, headOffset: (1.5*s) };
+}
+
+function spawnEnemies(mode) {
+    enemies.forEach(e => { if(e.mesh) scene.remove(e.mesh); }); enemies = [];
+    let curZ = 90;
+    let levelSpeedBonus = (currentGameLevel - 1) * 0.02;
+
+    for (let i = 0; i < 80; i++) {
+        curZ += (mode === "unlimited" ? 70 : 60);
+        let isBoss = (i > 3 && i % 5 === 0);
+        let data = createColoredMovingEnemy(isBoss); let mesh = data.group;
+        mesh.position.set(0, -3.4, curZ); scene.add(mesh);
+
+        enemies.push({
+            mesh: mesh, active: true, zPos: curZ, xPos: 0, isBoss: isBoss, hp: isBoss ? 2 : 1,
+            dir: Math.random() > 0.5 ? 1 : -1, speed: (mode === "challenge" ? 0.11 : 0.06) + levelSpeedBonus + (Math.random() * 0.03), 
+            bottomY: -3.4, headY: -3.4 + data.headOffset, topY: -3.4 + data.height
+        });
+    }
+}
+
+function triggerHeadshotUI() {
+    const p = document.getElementById("headshot-popup"); p.style.opacity = "1"; p.style.transform = "scale(1.1)";
+    setTimeout(() => { p.style.opacity = "0"; p.style.transform = "scale(0.5)"; }, 450);
+}
+
+function explodeEnemy(mesh) {
+    playExplodeSound(); const parts = [...mesh.children];
+    parts.forEach(p => {
+        const wp = new THREE.Vector3(); p.getWorldPosition(wp); scene.add(p); p.position.copy(wp);
+        deadPieces.push({
+            mesh: p, vx: (Math.random()-0.5)*1.4, vy: Math.random()*1.2+0.6, vz: (Math.random()-0.5)*0.4, life: 30
+        });
+    });
+    scene.remove(mesh);
+}
+
+// --- CONTROLS ENGINE (LEFT / RIGHT) ---
+window.addEventListener("pointermove", (e) => {
+    if(!isPlaying) return;
+    // Maps pointer X coordinate to track bounds (-3.5 to 3.5)
+    targetGunX = ((e.clientX / window.innerWidth) - 0.5) * 7.5;
+});
+
+function triggerActualGameStart() {
+    initAudio(); 
+    document.getElementById("menu-overlay").style.display = "none";
+    document.getElementById("gameover-overlay").style.display = "none";
+    document.getElementById("ui-container").style.display = "flex";
+    currentRunCoins = 0; document.getElementById("game-coins").innerText = currentRunCoins;
+    document.getElementById("mode-display").innerText = gameMode.toUpperCase();
+    document.getElementById("level-ui-display").innerText = "LVL " + currentGameLevel;
+
+    updateEnvironmentTheme();
+    updateWeaponVisualMaterial();
+
+    baseBulletSpeed = 12.0 + (equippedSkin === "ruby" ? 4.5 : 0);
+    maxTargetDistance = 180 + (equippedSkin === "gold" ? 50 : 0);
+
+    bulletsLeft = 4; 
+    if (gameMode === "limited") { forwardSpeed = 0.52; document.getElementById("bullets").innerText = bulletsLeft; }
+    else if (gameMode === "unlimited") { forwardSpeed = 0.95; document.getElementById("bullets").innerText = "∞"; }
+    else if (gameMode === "challenge") { forwardSpeed = 0.45; challengeTimer = 0; document.getElementById("bullets").innerText = bulletsLeft; }
+
+    gunGroup.position.set(0, 0, 5); gunGroup.rotation.set(0,0,0);
+    targetGunX = 0; targetRotationX = 0; gunVelocityY = 0; gunVelocityZ = 0;
+    
+    activeBullets.forEach(b => scene.remove(b.mesh)); activeBullets = [];
+    deadPieces.forEach(p => scene.remove(p.mesh)); deadPieces = [];
+    
+    buildTrack(gameMode); spawnEnemies(gameMode); isPlaying = true;
+}
+
+// MODERNISED POPUP OVERLAY BASED GAME OVER SYSTEM
+function gameOver(message) {
+    isPlaying = false; 
+    totalCoins += currentRunCoins; 
+    localStorage.setItem("gso_coins", totalCoins);
+    
+    document.getElementById("ui-container").style.display = "none";
+    document.getElementById("go-reason-text").innerText = message;
+    document.getElementById("go-coins-earned").innerText = currentRunCoins;
+    document.getElementById("gameover-overlay").style.display = "flex";
+}
+
+function closeGameOverMenu() {
+    document.getElementById("gameover-overlay").style.display = "none";
+    showMainMenu();
+}
+
+function fireBullet() {
+    if (!isPlaying) return;
+    if (gameMode !== "unlimited") {
+        if (bulletsLeft <= 0) { gameOver("OUT OF BULLETS! ❌"); return; }
+        bulletsLeft--; document.getElementById("bullets").innerText = bulletsLeft;
+    }
+    playShotSound(); 
+    gunVelocityY = 0.58; gunVelocityZ = gameMode === "unlimited" ? 1.5 : 1.1;
+    targetRotationX -= Math.PI * 2;
+
+    // Trigger Visual Muzzle Flash
+    flashMesh.visible = true;
+    setTimeout(() => { flashMesh.visible = false; }, 60);
+
+    const bMesh = new THREE.Mesh(globalBulletGeo, bulletMat);
+    bMesh.position.set(gunGroup.position.x, gunGroup.position.y + 0.1, gunGroup.position.z + 1.0);
+    scene.add(bMesh); activeBullets.push({ mesh: bMesh });
+}
+window.addEventListener("pointerdown", fireBullet);
+
+function animate() {
+    requestAnimationFrame(animate); if (!isPlaying) return;
+
+    if(gameMode === "challenge") { challengeTimer += 0.016; forwardSpeed = 0.45 + (challengeTimer * 0.012); }
+
+    // Left right fluid lerp movement interpolation
+    gunGroup.position.x += (targetGunX - gunGroup.position.x) * 0.12;
+    
+    gunGroup.position.z += forwardSpeed + gunVelocityZ;
+    gunVelocityY += gravity; gunGroup.position.y += gunVelocityY; gunVelocityZ *= 0.85;
+
+    if (gunGroup.position.y < -2.2) {
+        let standsOnSolidFloor = false;
+        for(let block of trackGroup.children) {
+            let halfDepth = block.geometry.parameters.depth / 2;
+            if(gunGroup.position.z >= block.position.z - halfDepth && gunGroup.position.z <= block.position.z + halfDepth) {
+                standsOnSolidFloor = true; break;
+            }
+        }
+        if(standsOnSolidFloor) { gunGroup.position.y = -2.2; gunVelocityY = 0; }
+        else if(gunGroup.position.y < -25.0) { gameOver("FELL INTO THE ABYSS! ☁️💀"); return; }
+    }
+
+    gunGroup.rotation.x += (targetRotationX - gunGroup.rotation.x) * 0.32;
+    
+    // Smooth camera Z tracking adjustment
+    camera.position.set(gunGroup.position.x * 0.4, gunGroup.position.y + 6.5, gunGroup.position.z - 13.0); 
+    camera.lookAt(gunGroup.position.x * 0.4, gunGroup.position.y + 1.2, gunGroup.position.z + 42);
+
+    obstacles.forEach(p => {
+        p.timeOffset += p.speed; p.mesh.position.x = p.baseX + Math.sin(p.timeOffset) * 2.5;
+        let cpx = Math.abs(gunGroup.position.x - p.mesh.position.x); let cpz = Math.abs(gunGroup.position.z - p.mesh.position.z);
+        if(cpx < 1.4 && cpz < 1.2 && Math.abs(gunGroup.position.y - p.mesh.position.y) < 4.5) { gameOver("SMASHED BY OBSTACLE! 🚧"); }
+    });
+
+    for (let j = 0; j < enemies.length; j++) {
+        let enemy = enemies[j]; if (!enemy.active) continue;
+
+        enemy.xPos += enemy.speed * enemy.dir;
+        if (Math.abs(enemy.xPos) > (trackWidth/2 - 0.8)) { enemy.dir *= -1; } enemy.mesh.position.x = enemy.xPos;
+
+        let cx = Math.abs(gunGroup.position.x - enemy.mesh.position.x); let cz = Math.abs(gunGroup.position.z - enemy.zPos);
+        if (cx < 1.8 && cz < 1.6) { gameOver("CRASHED BY ENEMY! 💥"); return; }
+
+        for (let i = activeBullets.length - 1; i >= 0; i--) {
+            let b = activeBullets[i];
+            let dx = Math.abs(b.mesh.position.x - enemy.mesh.position.x); let dz = Math.abs(b.mesh.position.z - enemy.zPos);
+
+            if (dx < 3.2 && dz < 3.8) {
+                let by = b.mesh.position.y;
+                if (by >= enemy.bottomY && by <= enemy.topY) {
+                    scene.remove(b.mesh); activeBullets.splice(i, 1);
+                    enemy.hp--; if(enemy.hp > 0) { playShotSound(); break; }
+
+                    let isHeadShot = (by >= enemy.headY - 0.7 && by <= enemy.topY + 0.5);
+                    if (gameMode === "limited" || gameMode === "challenge") { 
+                        bulletsLeft = Math.min(99, bulletsLeft + (isHeadShot ? 3 : 2)); 
+                    }
+                    
+                    currentRunCoins += isHeadShot ? 2 : 1;
+                    if (isHeadShot) triggerHeadshotUI();
+                    
+                    if(gameMode !== "unlimited") document.getElementById("bullets").innerText = bulletsLeft;
+                    document.getElementById("game-coins").innerText = currentRunCoins;
+
+                    explodeEnemy(enemy.mesh); enemy.active = false; break;
+                }
+            }
+        }
+    }
+
+    for (let i = activeBullets.length - 1; i >= 0; i--) {
+        let b = activeBullets[i]; b.mesh.position.z += baseBulletSpeed;
+        if (b.mesh.position.z > gunGroup.position.z + maxTargetDistance) { scene.remove(b.mesh); activeBullets.splice(i, 1); }
+    }
+
+    for(let k = deadPieces.length - 1; k >= 0; k--) {
+        let p = deadPieces[k]; p.mesh.position.x += p.vx; p.mesh.position.y += p.vy; p.mesh.position.z += 0.2;
+        p.vy -= 0.04; p.life--;
+        if(p.life <= 0) { scene.remove(p.mesh); deadPieces.splice(k, 1); }
+    }
+    renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+updateEnvironmentTheme(); animate();
+</script>
+</body>
+</html>
